@@ -1,0 +1,41 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import HomeLayout from "./layouts/home";
+import AuthLayout from "./layouts/auth";
+import DashboardPage from "./pages";
+import LoginPage from "./pages/auth/login";
+import OTPPage from "./pages/auth/otp";
+import LoadingPage from "./components/loadingPage";
+import { useEffect, useState } from "react";
+import { setBasicConfig } from "./services/config";
+import ProfilePage from "./pages/profile";
+
+function App() {
+  const [busy, setbusy] = useState(true);
+
+  useEffect(() => {
+    setBasicConfig().then(() => {
+      setbusy(false);
+    });
+  }, []);
+
+  if (busy) return <LoadingPage />;
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomeLayout />}>
+          <Route path="" element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="*" element={<DashboardPage />} />
+        </Route>
+        <Route path="/auth" element={<AuthLayout />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="otp" element={<OTPPage />} />
+          <Route path="*" element={<LoginPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+export default App;
